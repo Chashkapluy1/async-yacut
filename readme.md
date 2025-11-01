@@ -1,6 +1,6 @@
 # YaCut: Сервис укорачивания ссылок
 
-![YaCut CI/CD](https://github.com/Chashkapluy1/yacut/actions/workflows/main.yml/badge.svg)
+![YaCut CI/CD](https://github.com/Chashkapluy1/async-yacut/actions/workflows/main.yml/badge.svg)
 
 ## Описание проекта
 
@@ -15,15 +15,14 @@
 - SQLAlchemy
 - aiohttp (для асинхронных запросов)
 - pytest, pytest-asyncio
-- Gunicorn (для деплоя, опционально)
 - Yandex Disk API
 
 ## Как запустить проект
 
 1.  **Клонируйте репозиторий:**
     ```bash
-    git clone git@github.com:Chashkapluy1/yacut.git
-    cd yacut
+    git clone git@github.com:Chashkapluy1/async-yacut.git
+    cd async-yacut
     ```
 
 2.  **Создайте и активируйте виртуальное окружение:**
@@ -93,8 +92,8 @@
   }
   ```
 
+## Автор
 
-### Автор
 **Имя:** Павел Лагерев
 *   **GitHub:** [Chashkapluy1](https://github.com/Chashkapluy1)
 *   **Telegram:** [@Chashkapluy](https://t.me/Chashkapluy)
