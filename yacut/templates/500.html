@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Внутренняя ошибка сервера (500){% endblock %}
+
+{% block content %}
+<section class="container my-5 px-4">
+    <h1 class="text-center">500</h1>
+    <p class="text-center my-4">
+        Что-то пошло не так на нашей стороне. Мы уже работаем над этим!
+    </p>
+    <div class="text-center">
+        <a href="{{ url_for('index_view') }}" class="btn btn-primary">Вернуться на главную</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,60 +1,100 @@
-### Как запустить проект Yacut:
+# YaCut: Сервис укорачивания ссылок
 
-Клонировать репозиторий и перейти в него в командной строке:
+![YaCut CI/CD](https://github.com/Chashkapluy1/yacut/actions/workflows/main.yml/badge.svg)
 
-```
-git clone 
-```
+## Описание проекта
 
-```
-cd yacut
-```
+**YaCut** — это сервис для создания коротких ссылок. Пользователи могут превратить длинные URL-адреса в короткие для удобства обмена. Сервис также предоставляет API для интеграции с другими приложениями.
 
-Cоздать и активировать виртуальное окружение:
+Дополнительная функция — асинхронная загрузка файлов на Яндекс Диск с генерацией уникальных коротких ссылок для их скачивания.
 
-```
-python3 -m venv venv
-```
+## Технологический стек
 
-* Если у вас Linux/macOS
+- Python 3
+- Flask
+- SQLAlchemy
+- aiohttp (для асинхронных запросов)
+- pytest, pytest-asyncio
+- Gunicorn (для деплоя, опционально)
+- Yandex Disk API
 
-    ```
-    source venv/bin/activate
-    ```
+## Как запустить проект
 
-* Если у вас windows
-
-    ```
-    source venv/scripts/activate
+1.  **Клонируйте репозиторий:**
+    ```bash
+    git clone git@github.com:Chashkapluy1/yacut.git
+    cd yacut
     ```
 
-Установить зависимости из файла requirements.txt:
+2.  **Создайте и активируйте виртуальное окружение:**
+    ```bash
+    python -m venv venv
+    source venv/bin/activate  # Для Windows: venv\Scripts\activate
+    ```
 
-```
-python3 -m pip install --upgrade pip
-```
+3.  **Установите зависимости:**
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-```
-pip install -r requirements.txt
-```
+4.  **Настройте переменные окружения:**
+    Создайте в корне проекта файл `.env` и добавьте в него следующие переменные:
 
-Создать в директории проекта файл .env с четыремя переменными окружения:
+    ```.env
+    FLASK_APP=yacut
+    SECRET_KEY=ВАШ_СЕКРЕТНЫЙ_КЛЮЧ
+    DATABASE_URI=sqlite:///db.sqlite3
+    DISK_TOKEN=ВАШ_ТОКЕН_ЯНДЕКС_ДИСКА
+    ```
+    *   `SECRET_KEY` - любая случайная строка.
+    *   `DISK_TOKEN` - токен, полученный по инструкции из ТЗ.
 
-```
-FLASK_APP=yacut
-FLASK_ENV=development
-SECRET_KEY=your_secret_key
-DB=sqlite:///db.sqlite3
-```
+5.  **Примените миграции базы данных:**
+    ```bash
+    flask db upgrade
+    ```
 
-Создать базу данных и применить миграции:
+6.  **Запустите приложение:**
+    ```bash
+    flask run
+    ```
+    Сервис будет доступен по адресу `http://127.0.0.1:5000`
 
-```
-flask db upgrade
-```
+## API Эндпоинты
 
-Запустить проект:
+### Создание короткой ссылки
 
-```
-flask run
-```
+- **URL:** `/api/id/`
+- **Метод:** `POST`
+- **Тело запроса (JSON):**
+  ```json
+  {
+    "url": "https://practicum.yandex.ru/",
+    "custom_id": "yandex"
+  }
+  ```
+- **Успешный ответ (201 Created):**
+  ```json
+  {
+    "url": "https://practicum.yandex.ru/",
+    "short_link": "http://localhost/yandex"
+  }
+  ```
+
+### Получение оригинальной ссылки
+
+- **URL:** `/api/id/<short_id>/`
+- **Метод:** `GET`
+- **Пример запроса:** `GET /api/id/yandex/`
+- **Успешный ответ (200 OK):**
+  ```json
+  {
+    "url": "https://practicum.yandex.ru/"
+  }
+  ```
+
+
+### Автор
+**Имя:** Павел Лагерев
+*   **GitHub:** [Chashkapluy1](https://github.com/Chashkapluy1)
+*   **Telegram:** [@Chashkapluy](https://t.me/Chashkapluy)
