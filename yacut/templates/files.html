@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Загрузить файлы{% endblock %}
 
 {% block content %}
@@ -15,12 +15,12 @@
         <form method="POST" enctype="multipart/form-data" novalidate>
           {{ form.csrf_token }}
           <div>
-            {{ form.files(class="form-control form-control-lg py-2 mb-3") }}
+            {{ form.files(class='form-control form-control-lg py-2 mb-3') }}
             {% for error in form.files.errors %}
               <p><span style="color:red">{{ error }}</span></p>
             {% endfor %}
           </div>
-          {{ form.submit(class="btn btn-primary") }}
+          {{ form.submit(class='btn btn-primary') }}
         </form>
       </div>
       <div class="col-sm"></div>
@@ -43,7 +43,7 @@
               {% for file in uploaded_files %}
                 <tr>
                   <td>{{ file.filename }}</td>
-                  <td><a href="{{ file.url_map.get_short_url() }}">{{ file.url_map.get_short_url() }}</a></td>
+                  <td><a href="{{ file.short_url }}">{{ file.short_url }}</a></td>
                 </tr>
               {% endfor %}
             </tbody>

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Создать короткую ссылку{% endblock %}
 
 {% block content %}
@@ -15,32 +15,32 @@
         <form method="POST" novalidate>
           {{ form.csrf_token }}
           <div>
-            {{ form.original_link(class="form-control form-control-lg py-2 mb-3", placeholder=form.original_link.label.text) }}
+            {{ form.original_link(class='form-control form-control-lg py-2 mb-3', placeholder=form.original_link.label.text) }}
             {% for error in form.original_link.errors %}
               <p><span style="color:red">{{ error }}</span></p>
             {% endfor %}
           </div>
           <div>
-            {{ form.custom_id(class="form-control form-control-lg py-2 mb-3", placeholder=form.custom_id.label.text) }}
+            {{ form.custom_id(class='form-control form-control-lg py-2 mb-3', placeholder=form.custom_id.label.text) }}
             {% for error in form.custom_id.errors %}
               <p><span style="color:red">{{ error }}</span></p>
             {% endfor %}
           </div>
-          {{ form.submit(class="btn btn-primary") }}
+          {{ form.submit(class='btn btn-primary') }}
         </form>
       </div>
       <div class="col-sm"></div>
     </div>
   </div>
 
-  {% if url_map %}
+  {% if short_url %}
     <div class="container">
       <div class="row">
         <div class="col-sm"></div>
         <div class="col-sm">
           <h5 class="text-center">
             Ваша новая ссылка готова:
-            <a href="{{ url_map.get_short_url() }}">{{ url_map.get_short_url() }}</a>
+            <a href="{{ short_url }}">{{ short_url }}</a>
           </h5>
         </div>
         <div class="col-sm"></div>

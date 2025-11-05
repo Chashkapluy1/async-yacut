@@ -6,6 +6,8 @@ from . import app, db
 
 
 class InvalidAPIUsage(Exception):
+    """Кастомное исключение для ошибок API."""
+
     def __init__(self, message, status_code=HTTPStatus.BAD_REQUEST):
         super().__init__()
         self.message = message
@@ -23,11 +25,12 @@ def invalid_api_usage(error):
 
 @app.errorhandler(HTTPStatus.NOT_FOUND)
 def page_not_found(error):
-    return render_template("404.html"), HTTPStatus.NOT_FOUND
+    """Обработчик ошибки 404."""
+    return render_template('404.html'), HTTPStatus.NOT_FOUND
 
 
 @app.errorhandler(HTTPStatus.INTERNAL_SERVER_ERROR)
 def internal_error(error):
     """Обработчик ошибки."""
     db.session.rollback()
-    return render_template("500.html"), HTTPStatus.INTERNAL_SERVER_ERROR
+    return render_template('500.html'), HTTPStatus.INTERNAL_SERVER_ERROR

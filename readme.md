@@ -58,11 +58,11 @@
     ```bash
     flask run
     ```
-    Сервис будет доступен по адресу `http://127.0.0.1:5000`
+    Сервис будет доступен по адресу [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
 ## Документация API
 
-Техническая документация для API доступна в файле [openapi.yml](openapi.yml).
+Техническая документация для API доступна по [ссылке на openapi.yml](https://github.com/Chashkapluy1/async-yacut/blob/main/openapi.yml).
 
 ## API Эндпоинты
 
