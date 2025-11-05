@@ -20,7 +20,7 @@ async def upload_one_file(session, file_storage):
     disk_file_path = f'{DISK_APP_PATH}{filename}'
 
     try:
-        # URL для загрузки
+        # Получаем URL для загрузки файла
         upload_url_endpoint = f'{API_HOST}{API_VERSION}/disk/resources/upload'
         upload_params = {'path': disk_file_path, 'overwrite': 'true'}
         async with session.get(
@@ -31,35 +31,25 @@ async def upload_one_file(session, file_storage):
             response_data = await response.json()
             upload_url = response_data['href']
 
-        # Загрузка файла
+        # Загружаем файл
         async with session.put(
             upload_url, data=file_storage.read()
         ) as response:
             if response.status not in [201, 202]:
                 return filename, None
 
-        # Опубликовать файл
-        publish_url_endpoint = (
-            f'{API_HOST}{API_VERSION}'
-            '/disk/resources/publish'
+        # Получаем ссылку для скачивания
+        download_url_endpoint = (
+            f'{API_HOST}{API_VERSION}/disk/resources/download'
         )
-        publish_params = {'path': disk_file_path}
-        async with session.put(
-            publish_url_endpoint, headers=auth_headers, params=publish_params
-        ) as response:
-            if response.status != 200:
-                return filename, None
-
-        # Получить публичную ссылку
-        meta_url_endpoint = f'{API_HOST}{API_VERSION}/disk/resources'
-        meta_params = {'path': disk_file_path, 'fields': 'public_url'}
+        download_params = {'path': disk_file_path}
         async with session.get(
-            meta_url_endpoint, headers=auth_headers, params=meta_params
+            download_url_endpoint, headers=auth_headers, params=download_params
         ) as response:
             if response.status != 200:
                 return filename, None
-            meta_data = await response.json()
-            return filename, meta_data.get('public_url')
+            download_data = await response.json()
+            return filename, download_data.get('href')
 
     except Exception as error:
         print(f"Ошибка при обработке файла {filename}: {error}")
@@ -67,7 +57,7 @@ async def upload_one_file(session, file_storage):
 
 
 async def async_upload_files_to_disk(files_list):
-    if not files_list or (len(files_list) == 1 and not files_list[0].filename):
+    if not files_list or (len(files_list) == 1 and not files_list.filename):
         return {}
     tasks = []
     async with aiohttp.ClientSession() as session:
