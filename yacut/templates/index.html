@@ -33,18 +33,19 @@
     </div>
   </div>
 
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <div class="container">
-        <div class="row">
-          <div class="col-sm"></div>
-          <div class="col-sm">
-            <h5 class="text-center">{{ messages[0] }}</h5>
-          </div>
-          <div class="col-sm"></div>
+  {% if url_map %}
+    <div class="container">
+      <div class="row">
+        <div class="col-sm"></div>
+        <div class="col-sm">
+          <h5 class="text-center">
+            Ваша новая ссылка готова:
+            <a href="{{ url_map.get_short_url() }}">{{ url_map.get_short_url() }}</a>
+          </h5>
         </div>
+        <div class="col-sm"></div>
       </div>
-    {% endif %}
-  {% endwith %}
+    </div>
+  {% endif %}
 </section>
 {% endblock %}

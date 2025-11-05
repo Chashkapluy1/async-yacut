@@ -1,52 +1,49 @@
 import re
+from http import HTTPStatus
 
-from flask import jsonify, request, url_for
+from flask import jsonify, request
 
-from . import app, db
+from . import app
 from .error_handlers import InvalidAPIUsage
 from .models import URLMap
-from .views import get_unique_short_id
+from .settings import (
+    API_ID_NOT_FOUND, API_NO_BODY_ERROR, API_NO_URL_ERROR,
+    DUPLICATE_SHORT_ERROR, INVALID_SHORT_ERROR, REGEX_PATTERN,
+    SHORT_MAX_LENGTH
+)
 
 
 @app.route('/api/id/', methods=['POST'])
-def create_short_id():
-    """Создает новую короткую ссылку."""
-    request_data = request.get_json(silent=True)
-    if not request_data:
-        raise InvalidAPIUsage('Отсутствует тело запроса')
-    if 'url' not in request_data:
-        raise InvalidAPIUsage('"url" является обязательным полем!')
+def add_urlmap():
+    """API-эндпоинт для создания новой короткой ссылки."""
+    data = request.get_json(silent=True)
+    if not data:
+        raise InvalidAPIUsage(API_NO_BODY_ERROR)
+    if 'url' not in data:
+        raise InvalidAPIUsage(API_NO_URL_ERROR)
 
-    custom_id = request_data.get('custom_id')
-    if custom_id:
-        if (len(custom_id) > 16 or
-                not re.match(r'^[A-Za-z0-9_]+$', custom_id)):
-            raise InvalidAPIUsage(
-                'Указано недопустимое имя для короткой ссылки'
-            )
-        if URLMap.query.filter_by(short=custom_id).first():
-            raise InvalidAPIUsage(
-                'Предложенный вариант короткой ссылки уже существует.'
-            )
-    else:
-        custom_id = get_unique_short_id()
+    custom_short = data.get('custom_id')
+    if custom_short:
+        if (len(custom_short) > SHORT_MAX_LENGTH or
+                not re.match(REGEX_PATTERN, custom_short)):
+            raise InvalidAPIUsage(INVALID_SHORT_ERROR)
+        if URLMap.is_short_exists(custom_short):
+            raise InvalidAPIUsage(DUPLICATE_SHORT_ERROR)
 
-    new_link_object = URLMap(original=request_data['url'], short=custom_id)
-    db.session.add(new_link_object)
-    db.session.commit()
-    response_body = {
-        'url': new_link_object.original,
-        'short_link': url_for(
-            'redirect_view', short_id=new_link_object.short, _external=True
+    try:
+        url_map = URLMap.create(
+            original_link=data['url'],
+            custom_short=custom_short
         )
-    }
-    return jsonify(response_body), 201
+        return jsonify(url_map.to_dict()), HTTPStatus.CREATED
+    except (ValueError, RuntimeError) as error:
+        raise InvalidAPIUsage(str(error))
 
 
 @app.route('/api/id/<string:short_id>/', methods=['GET'])
-def get_url(short_id):
-    """Возвращает оригинальную ссылку по короткому идентификатору."""
-    link_object = URLMap.query.filter_by(short=short_id).first()
-    if not link_object:
-        raise InvalidAPIUsage('Указанный id не найден', 404)
-    return jsonify({'url': link_object.original}), 200
+def get_urlmap(short_id):
+    """API-эндпоинт для получения оригинальной ссылки по короткой."""
+    url_map = URLMap.get(short_id)
+    if not url_map:
+        raise InvalidAPIUsage(API_ID_NOT_FOUND, HTTPStatus.NOT_FOUND)
+    return jsonify({'url': url_map.original}), HTTPStatus.OK

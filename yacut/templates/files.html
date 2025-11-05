@@ -43,7 +43,7 @@
               {% for file in uploaded_files %}
                 <tr>
                   <td>{{ file.filename }}</td>
-                  <td><a href="{{ file.short_link }}">{{ file.short_link }}</a></td>
+                  <td><a href="{{ file.url_map.get_short_url() }}">{{ file.url_map.get_short_url() }}</a></td>
                 </tr>
               {% endfor %}
             </tbody>
