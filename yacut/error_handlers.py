@@ -14,6 +14,7 @@ class InvalidAPIUsage(Exception):
         self.status_code = status_code
 
     def to_dict(self):
+        """Преобразует данные исключения в словарь."""
         return dict(message=self.message)
 
 
