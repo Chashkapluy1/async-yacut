@@ -24,7 +24,8 @@ def index_view():
             form=form,
             short_url=URLMap.create(
                 original_link=form.original_link.data,
-                short=form.custom_id.data
+                short=form.custom_id.data,
+                validate=False
             ).get_short_url()
         )
     except (ValueError, RuntimeError) as error:
@@ -39,16 +40,18 @@ async def files_view():
     if not form.validate_on_submit():
         return render_template('files.html', form=form)
 
+    files = form.files.data
+
     try:
-        download_urls = await async_upload_files_to_disk(form.files.data)
+        download_urls = await async_upload_files_to_disk(files)
     except (YandexDiskError, ValueError) as error:
         flash(YANDEX_DISK_ERROR_MESSAGE.format(error=error))
         return render_template('files.html', form=form)
 
     try:
         url_maps = [
-            URLMap.create(url, short=None, commit=False)
-            for url in download_urls.values()
+            URLMap.create(url, commit=False, validate=False)
+            for url in download_urls
         ]
         db.session.commit()
 
@@ -57,10 +60,10 @@ async def files_view():
             form=form,
             uploaded_files=[
                 {
-                    'filename': filename,
+                    'filename': file.filename,
                     'short_url': url_map.get_short_url()
                 }
-                for filename, url_map in zip(download_urls.keys(), url_maps)
+                for file, url_map in zip(files, url_maps)
             ]
         )
     except (ValueError, RuntimeError) as error:
@@ -72,4 +75,4 @@ async def files_view():
 @app.route('/<string:short>')
 def redirect_view(short):
     """Перенаправляет пользователя на оригинальный URL."""
-    return redirect(URLMap.get_or_404(short).original)
+    return redirect(URLMap.get(short, raise_404=True).original)

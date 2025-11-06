@@ -23,5 +23,6 @@ MAX_GENERATION_ATTEMPTS = 10
 ALLOWED_CHARS = string.ascii_letters + string.digits
 REGEX_PATTERN = f"^[{ALLOWED_CHARS}]*$"
 
-# Константы для имен эндпоинтов
+
 REDIRECT_VIEW_NAME = "redirect_view"
+FORBIDDEN_SHORT_VALUES = ('files',)

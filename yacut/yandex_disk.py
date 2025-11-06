@@ -4,12 +4,13 @@ from http import HTTPStatus
 import aiohttp
 from flask import current_app
 
-
+# Константы-ШАБЛОНЫ, которые не зависят от приложения.
 API_RESOURCES_URL = '{host}{version}/disk/resources'
 UPLOAD_URL_ENDPOINT = '{base_url}/upload'
 DOWNLOAD_URL_ENDPOINT = '{base_url}/download'
 AUTH_HEADER = 'OAuth {token}'
 
+# Константы для сообщений об ошибках.
 UPLOAD_URL_ERROR = 'Не удалось получить URL для загрузки.'
 UPLOAD_FILE_ERROR = 'Не удалось загрузить файл.'
 DOWNLOAD_URL_ERROR = 'Не удалось получить ссылку для скачивания.'
@@ -34,9 +35,10 @@ async def upload_one_file(session, file_storage, headers):
         f'{current_app.config["DISK_APP_PATH"]}{file_storage.filename}'
     )
 
-    params = {'path': disk_file_path, 'overwrite': 'true'}
     async with session.get(
-        upload_url_endpoint, headers=headers, params=params
+        upload_url_endpoint,
+        headers=headers,
+        params={'path': disk_file_path, 'overwrite': 'true'}
     ) as response:
         if response.status != HTTPStatus.OK:
             raise YandexDiskError(UPLOAD_URL_ERROR)
@@ -46,29 +48,24 @@ async def upload_one_file(session, file_storage, headers):
         if response.status not in [HTTPStatus.CREATED, HTTPStatus.ACCEPTED]:
             raise YandexDiskError(UPLOAD_FILE_ERROR)
 
-    params = {'path': disk_file_path}
     async with session.get(
-        download_url_endpoint, headers=headers, params=params
+        download_url_endpoint,
+        headers=headers,
+        params={'path': disk_file_path}
     ) as response:
         if response.status != HTTPStatus.OK:
             raise YandexDiskError(DOWNLOAD_URL_ERROR)
-        return file_storage.filename, (await response.json()).get('href')
+        return (await response.json()).get('href')
 
 
 async def async_upload_files_to_disk(files_list):
-    """Асинхронно загружает список файлов и возвращает словарь ссылок."""
-    if not files_list or (len(files_list) == 1 and not files_list[0].filename):
-        raise ValueError(NO_FILES_ERROR)
-
+    """Асинхронно загружает список файлов и возвращает список ссылок."""
     headers = {
         'Authorization': AUTH_HEADER.format(
             token=current_app.config.get('DISK_TOKEN')
         )
     }
     async with aiohttp.ClientSession() as session:
-        results = await asyncio.gather(
+        return await asyncio.gather(
             *[upload_one_file(session, file, headers) for file in files_list]
         )
-        return {
-            filename: url for filename, url in results if url
-        }
