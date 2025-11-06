@@ -19,15 +19,13 @@ def index_view():
         return render_template('index.html', form=form)
 
     try:
-        url_map = URLMap.create(
-            original_link=form.original_link.data,
-            short=form.custom_id.data
-        )
-        db.session.commit()
         return render_template(
             'index.html',
             form=form,
-            short_url=url_map.get_short_url()
+            short_url=URLMap.create(
+                original_link=form.original_link.data,
+                short=form.custom_id.data
+            ).get_short_url()
         )
     except (ValueError, RuntimeError) as error:
         flash(str(error))
@@ -48,27 +46,24 @@ async def files_view():
         return render_template('files.html', form=form)
 
     try:
-        processed_files = []
-        for filename, url in download_urls.items():
-            if url:
-                url_map = URLMap.create(url, short=None)
-                processed_files.append({
-                    'filename': filename,
-                    'url_map': url_map
-                })
+        url_maps = [
+            URLMap.create(url, short=None, commit=False)
+            for url in download_urls.values()
+        ]
         db.session.commit()
 
-        final_files_list = [
-            {
-                'filename': info['filename'],
-                'short_url': info['url_map'].get_short_url()
-            }
-            for info in processed_files
-        ]
         return render_template(
-            'files.html', form=form, uploaded_files=final_files_list
+            'files.html',
+            form=form,
+            uploaded_files=[
+                {
+                    'filename': filename,
+                    'short_url': url_map.get_short_url()
+                }
+                for filename, url_map in zip(download_urls.keys(), url_maps)
+            ]
         )
-    except RuntimeError as error:
+    except (ValueError, RuntimeError) as error:
         flash(DB_ERROR_MESSAGE.format(error=error))
         db.session.rollback()
         return render_template('files.html', form=form)

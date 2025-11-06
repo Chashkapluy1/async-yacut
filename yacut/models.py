@@ -13,7 +13,11 @@ from .settings import (
 
 DUPLICATE_SHORT_ERROR = 'Предложенный вариант короткой ссылки уже существует.'
 INVALID_SHORT_ERROR = 'Указано недопустимое имя для короткой ссылки'
-GENERATION_ERROR = 'Не удалось сгенерировать уникальную короткую ссылку.'
+GENERATION_ERROR = (
+    f'Не удалось сгенерировать уникальную короткую ссылку '
+    f'за {MAX_GENERATION_ATTEMPTS} попыток.'
+)
+INVALID_URL_ERROR = 'Недопустимый URL.'
 
 
 class URLMap(db.Model):
@@ -39,7 +43,9 @@ class URLMap(db.Model):
     @staticmethod
     def is_short_exists(short):
         """Проверяет, существует ли короткая ссылка в базе."""
-        return URLMap.get(short) is not None
+        if short == 'files' or URLMap.get(short):
+            return True
+        return False
 
     @staticmethod
     def _generate_unique_short():
@@ -53,14 +59,16 @@ class URLMap(db.Model):
         raise RuntimeError(GENERATION_ERROR)
 
     @staticmethod
-    def create(original_link, short, validate_for_api=False):
+    def create(original_link, short, commit=True):
         """Создает новую запись в базе, добавляет в сессию."""
-        if validate_for_api and short:
+        if len(original_link) > ORIGINAL_MAX_LENGTH:
+            raise ValueError(INVALID_URL_ERROR)
+
+        # Валидация short
+        if short:
             if len(short) > SHORT_MAX_LENGTH or not re.match(REGEX_PATTERN,
                                                              short):
                 raise ValueError(INVALID_SHORT_ERROR)
-
-        if short:
             if URLMap.is_short_exists(short):
                 raise ValueError(DUPLICATE_SHORT_ERROR)
         else:
@@ -68,6 +76,8 @@ class URLMap(db.Model):
 
         url_map = URLMap(original=original_link, short=short)
         db.session.add(url_map)
+        if commit:
+            db.session.commit()
         return url_map
 
     def get_short_url(self):
