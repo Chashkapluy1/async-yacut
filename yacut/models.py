@@ -63,8 +63,6 @@ class URLMap(db.Model):
         """Создает новую запись в базе, добавляет в сессию."""
         if len(original_link) > ORIGINAL_MAX_LENGTH:
             raise ValueError(INVALID_URL_ERROR)
-
-        # Валидация short
         if short:
             if len(short) > SHORT_MAX_LENGTH or not re.match(REGEX_PATTERN,
                                                              short):
