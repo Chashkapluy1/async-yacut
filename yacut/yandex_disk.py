@@ -4,13 +4,13 @@ from http import HTTPStatus
 import aiohttp
 from flask import current_app
 
-# Константы-ШАБЛОНЫ, которые не зависят от приложения.
-API_RESOURCES_URL = '{host}{version}/disk/resources'
-UPLOAD_URL_ENDPOINT = '{base_url}/upload'
-DOWNLOAD_URL_ENDPOINT = '{base_url}/download'
-AUTH_HEADER = 'OAuth {token}'
+from .settings import API_HOST, API_VERSION, DISK_TOKEN
 
-# Константы для сообщений об ошибках.
+API_RESOURCES_URL = f'{API_HOST}{API_VERSION}/disk/resources'
+UPLOAD_URL_ENDPOINT = f'{API_RESOURCES_URL}/upload'
+DOWNLOAD_URL_ENDPOINT = f'{API_RESOURCES_URL}/download'
+HEADERS = {'Authorization': f'OAuth {DISK_TOKEN}'}
+
 UPLOAD_URL_ERROR = 'Не удалось получить URL для загрузки.'
 UPLOAD_FILE_ERROR = 'Не удалось загрузить файл.'
 DOWNLOAD_URL_ERROR = 'Не удалось получить ссылку для скачивания.'
@@ -22,22 +22,15 @@ class YandexDiskError(Exception):
     pass
 
 
-async def upload_one_file(session, file_storage, headers):
-    """Загружает один файл на Яндекс.Диск."""
-    api_base_url = API_RESOURCES_URL.format(
-        host=current_app.config['API_HOST'],
-        version=current_app.config['API_VERSION']
-    )
-    upload_url_endpoint = UPLOAD_URL_ENDPOINT.format(base_url=api_base_url)
-    download_url_endpoint = DOWNLOAD_URL_ENDPOINT.format(base_url=api_base_url)
-
+async def upload_one_file(session, file_storage):
+    """Загружает один файл на Яндекс.Диск и возвращает только URL."""
     disk_file_path = (
         f'{current_app.config["DISK_APP_PATH"]}{file_storage.filename}'
     )
 
     async with session.get(
-        upload_url_endpoint,
-        headers=headers,
+        UPLOAD_URL_ENDPOINT,
+        headers=HEADERS,
         params={'path': disk_file_path, 'overwrite': 'true'}
     ) as response:
         if response.status != HTTPStatus.OK:
@@ -49,8 +42,8 @@ async def upload_one_file(session, file_storage, headers):
             raise YandexDiskError(UPLOAD_FILE_ERROR)
 
     async with session.get(
-        download_url_endpoint,
-        headers=headers,
+        DOWNLOAD_URL_ENDPOINT,
+        headers=HEADERS,
         params={'path': disk_file_path}
     ) as response:
         if response.status != HTTPStatus.OK:
@@ -60,12 +53,7 @@ async def upload_one_file(session, file_storage, headers):
 
 async def async_upload_files_to_disk(files_list):
     """Асинхронно загружает список файлов и возвращает список ссылок."""
-    headers = {
-        'Authorization': AUTH_HEADER.format(
-            token=current_app.config.get('DISK_TOKEN')
-        )
-    }
     async with aiohttp.ClientSession() as session:
         return await asyncio.gather(
-            *[upload_one_file(session, file, headers) for file in files_list]
+            *[upload_one_file(session, file) for file in files_list]
         )

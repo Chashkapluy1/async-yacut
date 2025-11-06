@@ -6,7 +6,7 @@ from flask import url_for
 
 from . import db
 from .settings import (
-    ALLOWED_CHARS, FORBIDDEN_SHORT_VALUES, GENERATED_SHORT_LENGTH,
+    ALLOWED_CHARS, FORBIDDEN_SHORTS, GENERATED_SHORT_LENGTH,
     MAX_GENERATION_ATTEMPTS, ORIGINAL_MAX_LENGTH, REDIRECT_VIEW_NAME,
     REGEX_PATTERN, SHORT_MAX_LENGTH
 )
@@ -43,7 +43,7 @@ class URLMap(db.Model):
     @staticmethod
     def is_short_exists(short):
         """Проверяет, является ли имя запрещенным или уже существует в базе."""
-        return short in FORBIDDEN_SHORT_VALUES or bool(URLMap.get(short))
+        return short in FORBIDDEN_SHORTS or bool(URLMap.get(short))
 
     @staticmethod
     def _generate_unique_short():
@@ -67,13 +67,13 @@ class URLMap(db.Model):
                                                                  short):
                     raise ValueError(INVALID_SHORT_ERROR)
 
-        if short:
-            if URLMap.is_short_exists(short):
-                raise ValueError(DUPLICATE_SHORT_ERROR)
-        else:
-            short = URLMap._generate_unique_short()
+        if short and URLMap.is_short_exists(short):
+            raise ValueError(DUPLICATE_SHORT_ERROR)
 
-        url_map = URLMap(original=original_link, short=short)
+        url_map = URLMap(
+            original=original_link,
+            short=short or URLMap._generate_unique_short()
+        )
         db.session.add(url_map)
         if commit:
             db.session.commit()
