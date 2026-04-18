@@ -1,0 +1,56 @@
+{% extends "base.html" %} 
+{% block title %}Загрузить файлы{% endblock %} 
+ 
+{% block content %} 
+<section class="container my-5 px-4"> 
+  <h1 class="text-center">Загрузить файлы на Яндекс.Диск</h1> 
+  <p class="text-center my-4"> 
+    Выберите один или несколько файлов. Для каждого будет создана уникальная короткая ссылка. 
+  </p> 
+ 
+  <div class="container"> 
+    <div class="row my-3"> 
+      <div class="col-sm"></div> 
+      <div class="col-sm"> 
+        <form method="POST" enctype="multipart/form-data" novalidate> 
+          {{ form.csrf_token }} 
+          <div> 
+            {{ form.files(class="form-control form-control-lg py-2 mb-3") }} 
+            {% for error in form.files.errors %} 
+              <p><span style="color:red">{{ error }}</span></p> 
+            {% endfor %} 
+          </div> 
+          {{ form.submit(class="btn btn-primary") }} 
+        </form> 
+      </div> 
+      <div class="col-sm"></div> 
+    </div> 
+  </div> 
+ 
+  {% if uploaded_files %} 
+    <div class="container mt-5"> 
+      <div class="row"> 
+        <div class="col-sm"> 
+          <h3 class="text-center">Ваши ссылки:</h3> 
+          <table class="table"> 
+            <thead> 
+              <tr> 
+                <th scope="col">Имя файла</th> 
+                <th scope="col">Короткая ссылка</th> 
+              </tr> 
+            </thead> 
+            <tbody> 
+              {% for file in uploaded_files %} 
+                <tr> 
+                  <td>{{ file.filename }}</td> 
+                  <td><a href="{{ file.short_url }}">{{ file.short_url }}</a></td> 
+                </tr> 
+              {% endfor %} 
+            </tbody> 
+          </table> 
+        </div> 
+      </div> 
+    </div> 
+  {% endif %} 
+</section> 
+{% endblock %}
